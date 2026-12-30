@@ -1,0 +1,32 @@
+<html th:replace="~{fragments/layout :: page('Налаштування', 'settings', ~{::section})}" xmlns:th="http://www.thymeleaf.org">
+<section class="narrow">
+    <h1>Налаштування</h1>
+    <p class="note" role="status" th:if="${notice}" th:text="${notice}"></p>
+    <p class="note bad" role="alert" th:if="${error}" th:text="${error}"></p>
+    <h2>Часовий пояс</h2>
+    <form class="stack" method="post" th:action="@{/settings/time-zone}">
+        <label>За ним починається новий день <select name="timeZone"><option th:each="z : ${zones}" th:value="${z}" th:text="${z}" th:selected="${z == user.timeZone.id}"></option></select></label>
+        <button class="plain">Зберегти пояс</button>
+    </form>
+    <h2>Пароль</h2>
+    <form class="stack" method="post" th:action="@{/settings/password}">
+        <input type="hidden" autocomplete="username" th:value="${user.username}">
+        <label>Поточний <input name="current" type="password" autocomplete="current-password" required></label>
+        <label>Новий, від 8 символів <input name="password" type="password" autocomplete="new-password" minlength="8" required></label>
+        <button class="plain">Змінити пароль</button>
+    </form>
+    <div id="people" th:if="${people}">
+        <h2>Люди</h2>
+        <div class="note" th:if="${link}"><p th:text="${linkText}"></p>
+            <p class="copy"><input readonly th:value="${link}" aria-label="Посилання"><button type="button" class="plain" data-copy>Копіювати</button></p>
+            <p class="hint">Діє 7 днів і лише один раз. Після оновлення сторінки посилання зникне.</p></div>
+        <ul class="people"><li th:each="u : ${people}">
+            <b th:text="${u.username}"></b><small th:if="${u.admin}">адміністратор</small>
+            <details th:if="${u.id != user.id}"><summary>Керувати</summary>
+                <form method="post" th:action="@{/settings/people/{id}/reset(id=${u.id})}"><button class="plain">Посилання для нового пароля</button></form>
+                <form method="post" th:action="@{/settings/people/{id}/delete(id=${u.id})}"><button class="plain bad">Видалити акаунт з усіма даними</button></form>
+            </details></li></ul>
+        <form method="post" th:action="@{/settings/people/invite}"><button class="primary">Запросити людину</button></form>
+    </div>
+</section>
+</html>

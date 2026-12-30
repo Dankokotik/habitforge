@@ -1,0 +1,15 @@
+<html th:replace="~{fragments/gate :: page('Вхід', ~{::section})}" xmlns:th="http://www.thymeleaf.org">
+<section>
+    <h1>Вхід</h1>
+    <p class="note bad" role="alert" th:if="${param.error}">Ім'я або пароль не підходять.</p>
+    <p class="note bad" role="alert" th:if="${param.wait}">Забагато невдалих спроб. Спробуйте за 10 хвилин.</p>
+    <p class="note" th:if="${param.ready}">Готово. Тепер увійдіть.</p>
+    <p class="note" th:if="${param.changed}">Пароль змінено. Увійдіть з новим.</p>
+    <form class="stack" th:action="@{/login}" method="post">
+        <label>Ім'я <input name="username" autocomplete="username" autocapitalize="none" required autofocus></label>
+        <label>Пароль <input name="password" type="password" autocomplete="current-password" required></label>
+        <label class="check"><input name="remember-me" type="checkbox" checked> Пам'ятати мене на цьому пристрої</label>
+        <button class="primary">Увійти</button>
+    </form>
+</section>
+</html>

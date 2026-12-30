@@ -1,0 +1,35 @@
+<html th:replace="~{fragments/layout :: page('Цілі', 'goals', ~{::section})}" xmlns:th="http://www.thymeleaf.org">
+<section>
+    <h1>Цілі</h1>
+    <p class="empty" th:if="${goals.isEmpty()}">Поставте першу ціль: серію днів поспіль або загальну кількість відміток.</p>
+    <ul class="goals">
+        <li th:each="g : ${goals}" th:classappend="${g.achieved} ? 'achieved'">
+            <span class="icon" aria-hidden="true" th:text="${g.icon}"></span>
+            <div class="goal-body">
+                <div class="goal-top"><h2 th:text="${g.goal.title}"></h2><p><b th:text="${g.value}"></b> <span th:text="'з ' + ${g.goal.target}"></span></p></div>
+                <div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" th:attr="aria-valuenow=${g.percent()},aria-label=${g.goal.title}"><span th:style="|width:${g.percent()}%|"></span></div>
+                <p class="hint"><span th:text="${(g.goal.kind.name() == 'STREAK' ? 'Дні поспіль: ' : 'Відмітки: ') + g.scope + '. '}"></span><span th:class="${g.overdue} ? 'bad'" th:text="${g.note}"></span></p>
+                <details><summary>Видалити ціль</summary>
+                    <form method="post" th:action="@{/goals/{id}/delete(id=${g.goal.id})}"><button class="plain bad">Так, видалити</button></form></details>
+            </div>
+        </li>
+    </ul>
+    <h2 id="new">Нова ціль</h2>
+    <p class="note bad" role="alert" th:if="${error}" th:text="${error}"></p>
+    <form class="stack narrow" method="post" th:action="@{/goals}">
+        <label>Назва <input name="title" th:value="${form.title}" maxlength="80" required placeholder="Місяць без пропусків"></label>
+        <fieldset class="choice"><legend>Що рахувати</legend>
+            <label><input type="radio" name="kind" value="STREAK" th:checked="${form.kind == null or form.kind.name() == 'STREAK'}"><span>Дні поспіль</span></label>
+            <label><input type="radio" name="kind" value="COUNT" th:checked="${form.kind != null and form.kind.name() == 'COUNT'}"><span>Відмітки разом</span></label>
+        </fieldset>
+        <label>Звичка <select name="habitId">
+            <option th:each="h : ${habits}" th:value="${h.id}" th:selected="${h.id == form.habitId}" th:text="${h.icon + ' ' + h.name}"></option>
+            <option value="">Усі звички (лише для відміток)</option></select></label>
+        <div class="pair">
+            <label>Скільки <input type="number" name="target" min="1" max="10000" th:value="${form.target}" required></label>
+            <label>Термін, якщо є <input type="date" name="deadline" th:value="${form.deadline}" th:min="${today}"></label>
+        </div>
+        <button class="primary">Поставити ціль</button>
+    </form>
+</section>
+</html>

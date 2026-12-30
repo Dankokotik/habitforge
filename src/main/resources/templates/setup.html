@@ -1,0 +1,14 @@
+<html th:replace="~{fragments/gate :: page('Перший запуск', ~{::section})}" xmlns:th="http://www.thymeleaf.org">
+<section>
+    <h1>Перший запуск</h1>
+    <p>Створіть свій акаунт. Інших людей запросите потім у налаштуваннях.</p>
+    <p class="note bad" role="alert" th:if="${error}" th:text="${error}"></p>
+    <form class="stack" th:action="@{/setup}" method="post">
+        <label>Код із логів сервера <input name="code" th:value="${code}" autocomplete="off" required></label>
+        <label>Ім'я <input name="username" th:value="${username}" autocomplete="username" autocapitalize="none" minlength="2" maxlength="32" required></label>
+        <label>Пароль, від 8 символів <input name="password" type="password" autocomplete="new-password" minlength="8" required></label>
+        <input type="hidden" name="timeZone" data-time-zone>
+        <button class="primary">Створити акаунт</button>
+    </form>
+</section>
+</html>

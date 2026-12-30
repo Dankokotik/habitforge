@@ -1,0 +1,20 @@
+<html th:replace="~{fragments/gate :: page('Запрошення', ~{::section})}" xmlns:th="http://www.thymeleaf.org">
+<section>
+    <th:block th:unless="${valid}">
+        <h1>Посилання не діє</h1>
+        <p>Воно вже використане або застаріло. Попросіть нове.</p>
+        <p><a href="/login">До входу</a></p>
+    </th:block>
+    <th:block th:if="${valid}">
+        <h1 th:text="${resetFor} ? 'Новий пароль' : 'Вас запрошено'"></h1>
+        <p th:if="${resetFor}">Акаунт: <b th:text="${resetFor}"></b></p>
+        <p class="note bad" role="alert" th:if="${error}" th:text="${error}"></p>
+        <form class="stack" method="post" th:action="@{''}">
+            <label th:unless="${resetFor}">Ім'я <input name="username" th:value="${username}" autocomplete="username" autocapitalize="none" minlength="2" maxlength="32" required></label>
+            <label>Пароль, від 8 символів <input name="password" type="password" autocomplete="new-password" minlength="8" required></label>
+            <input type="hidden" name="timeZone" data-time-zone>
+            <button class="primary" th:text="${resetFor} ? 'Зберегти пароль' : 'Створити акаунт'"></button>
+        </form>
+    </th:block>
+</section>
+</html>

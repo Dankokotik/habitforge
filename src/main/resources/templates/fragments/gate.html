@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org" th:fragment="page(title, main)">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#0A0710">
+    <meta name="robots" content="noindex">
+    <title th:text="${title} + ' · HabitForge'">HabitForge</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/img/icon.svg}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script defer th:src="@{/js/app.js}"></script>
+</head>
+<body class="gate">
+<main>
+    <p class="brand"><span aria-hidden="true">&gt;_</span> HabitForge</p>
+    <th:block th:replace="${main}"/>
+</main>
+</body>
+</html>

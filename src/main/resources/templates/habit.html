@@ -1,0 +1,31 @@
+<html th:replace="~{fragments/layout :: page(${habit == null ? 'Нова звичка' : 'Звичка'}, 'home', ~{::section})}" xmlns:th="http://www.thymeleaf.org">
+<section class="narrow">
+    <h1 th:text="${habit == null} ? 'Нова звичка' : ${habit.habit.name}">Нова звичка</h1>
+    <p class="note bad" role="alert" th:if="${error}" th:text="${error}"></p>
+    <form class="stack" method="post" th:action="${habit == null} ? @{/habits} : @{/habits/{id}(id=${habit.habit.id})}">
+        <label>Назва <input name="name" th:value="${form.name}" maxlength="60" required placeholder="Читати 20 хвилин" th:autofocus="${habit == null}"></label>
+        <fieldset class="icons"><legend>Значок</legend>
+            <label th:each="i : ${icons}"><input type="radio" name="icon" th:value="${i}" th:checked="${i == form.icon}"><span th:text="${i}"></span></label>
+        </fieldset>
+        <fieldset class="days"><legend>Дні</legend>
+            <label th:each="d : ${#numbers.sequence(1, 7)}"><input type="checkbox" name="days" th:value="${d}" th:checked="${form.days != null and form.days.contains(d)}"><span th:text="${@ua.weekday(d)}"></span></label>
+        </fieldset>
+        <p class="hint" th:if="${habit != null and !habit.habit.archived}">Нові дні діють від сьогодні. Минулі серії не зміняться.</p>
+        <label>Початок <input type="date" name="startDate" th:value="${form.startDate}" th:max="${today}" required></label>
+        <div class="actions"><button class="primary" th:text="${habit == null} ? 'Створити звичку' : 'Зберегти'"></button><a href="/">Скасувати</a></div>
+    </form>
+    <div class="danger" th:if="${habit != null}">
+        <form method="post" th:action="@{/habits/{id}/archive(id=${habit.habit.id})}">
+            <input type="hidden" name="archived" th:value="${!habit.habit.archived}">
+            <p th:text="${habit.habit.archived} ? 'Звичка на паузі, її історія збережена.' : 'Пауза ховає звичку з тижня, але зберігає історію.'"></p>
+            <button class="plain" th:text="${habit.habit.archived} ? 'Відновити' : 'Поставити на паузу'"></button>
+        </form>
+        <details><summary>Видалити звичку</summary>
+            <form method="post" th:action="@{/habits/{id}/delete(id=${habit.habit.id})}">
+                <p>Зникнуть усі її відмітки й цілі. Повернути їх не можна.</p>
+                <button class="plain bad">Видалити назавжди</button>
+            </form>
+        </details>
+    </div>
+</section>
+</html>

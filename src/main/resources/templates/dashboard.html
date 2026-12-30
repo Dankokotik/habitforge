@@ -1,0 +1,78 @@
+<html th:replace="~{fragments/layout :: page('Звички', 'home', ~{::section})}" xmlns:th="http://www.thymeleaf.org">
+<section>
+<div id="board" th:fragment="board" th:attr="data-week=${board.weekStart}">
+    <div class="city">
+        <div class="city-text">
+            <h1 th:if="${board.todayPlanned == 0}">На сьогодні нічого немає<i class="cursor"></i></h1>
+            <h1 th:if="${board.todayPlanned > 0 and board.todayDone < board.todayPlanned}"><b th:text="${board.todayDone + ' з ' + board.todayPlanned}"></b> на сьогодні<i class="cursor"></i></h1>
+            <h1 th:if="${board.todayPlanned > 0 and board.todayDone == board.todayPlanned}">На сьогодні все. Місто світиться<i class="cursor"></i></h1>
+            <p>Кожен будинок — день, кожне вікно — звичка.</p>
+        </div>
+        <div class="skyline" role="img" th:attr="aria-label='Останні 30 днів. Сьогодні виконано ' + ${board.todayDone} + ' з ' + ${board.todayPlanned}">
+            <div th:each="t : ${board.skyline}" class="tower" th:classappend="|roof${t.roof}${t.today ? ' now' : ''}|"
+                 th:attr="data-tip=${t.label}">
+                <span class="windows" th:style="|--cols:${t.columns()}; padding-bottom:${t.lift}px|"><i th:each="w : ${t.windows}" th:class="${w} ? 'on'"></i></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="bar">
+        <h2 th:text="${@ua.range(board.weekStart, board.weekEnd())}">29 грудня – 4 січня</h2>
+        <div class="pager">
+            <a th:href="@{/(week=${board.weekStart.minusDays(7)})}" aria-label="Попередній тиждень">←</a>
+            <a th:unless="${board.currentWeek()}" th:href="@{/(week=${board.weekStart.plusDays(7)})}" aria-label="Наступний тиждень">→</a>
+            <a th:unless="${board.currentWeek()}" href="/">Цей тиждень</a>
+        </div>
+        <a class="primary" href="/habits/new">Нова звичка</a>
+    </div>
+
+    <div class="empty" th:if="${board.rows.isEmpty()}">
+        <p>Тут з'являться ваші звички. Почніть з однієї, яку легко робити щодня.</p>
+        <a class="primary" href="/habits/new">Створити першу</a>
+    </div>
+
+    <div class="grid" role="table" aria-label="Відмітки за тиждень" th:unless="${board.rows.isEmpty()}">
+        <div class="grid-row head" role="row">
+            <span role="columnheader" class="name"><span class="sr">Звичка</span></span>
+            <span th:each="d : ${board.week}" role="columnheader" class="date" th:classappend="${d.today} ? 'now'">
+                <small th:text="${d.weekday}">пн</small><b th:text="${d.number}">29</b></span>
+        </div>
+        <div class="grid-row" role="row" th:each="r : ${board.rows}">
+            <a role="rowheader" class="name" th:href="@{/habits/{id}(id=${r.habit.id})}">
+                <span class="icon" aria-hidden="true" th:text="${r.habit.icon}">📖</span>
+                <span><b th:text="${r.habit.name}">Читати</b>
+                    <small><span class="streak" th:if="${r.streak > 0}" th:text="${@ua.days(r.streak)} + ' поспіль'"></span><span th:unless="${r.streak > 0}">Серія почнеться з першої відмітки</span></small></span>
+            </a>
+            <span role="cell" th:each="c : ${r.cells}" th:classappend="${c.today} ? 'now'">
+                <button type="button" class="tick" th:classappend="|${c.state}${c.missed ? ' missed' : ''}|"
+                        th:disabled="${c.state == 'future' or c.state == 'off'}"
+                        th:attr="data-check=${r.habit.id},data-day=${c.date},aria-pressed=${c.done},aria-label=${c.label}">
+                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.3 3.3L13 4.8"/></svg>
+                </button>
+            </span>
+        </div>
+    </div>
+
+    <div class="year">
+        <div class="heat-wrap">
+            <h2>Календар активності</h2>
+            <div class="heat-scroll" tabindex="0" role="region" aria-label="Активність за рік">
+                <div class="heat-months"><span th:each="m : ${board.months}" th:style="|grid-column:${m.column}|" th:text="${m.name}"></span></div>
+                <div class="heat-days" aria-hidden="true"><span>пн</span><span>ср</span><span>пт</span><span>нд</span></div>
+                <div class="heat"><i th:each="c : ${board.heat}" th:class="|l${c.level}${c.today ? ' now' : ''}|" th:attr="data-tip=${c.label}"></i></div>
+            </div>
+            <p class="scale"><span>Нічого</span><i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><span>Усе за день</span></p>
+        </div>
+        <dl class="figures">
+            <div><dt>Виконано за 30 днів</dt><dd th:text="${board.last30.planned == 0} ? '—' : ${board.last30.percent() + '%'}">83%</dd></div>
+            <div><dt>Відміток за весь час</dt><dd th:text="${board.total}">740</dd></div>
+        </dl>
+    </div>
+
+    <details class="archive" th:unless="${board.archived.isEmpty()}">
+        <summary th:text="'На паузі: ' + ${board.archived.size()}"></summary>
+        <p th:each="h : ${board.archived}"><a th:href="@{/habits/{id}(id=${h.id})}" th:text="${h.icon + ' ' + h.name}"></a></p>
+    </details>
+</div>
+</section>
+</html>

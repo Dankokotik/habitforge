@@ -1,0 +1,47 @@
+<html th:replace="~{fragments/layout :: page('Статистика', 'stats', ~{::section})}" xmlns:th="http://www.thymeleaf.org">
+<section th:with="p=${stats.monthly ? 'month' : 'week'}">
+    <h1>Статистика</h1>
+    <div class="bar">
+        <div class="switch" role="group" aria-label="Період">
+            <a href="/stats?period=week" th:attr="aria-current=${!stats.monthly} ? 'true'">Тиждень</a>
+            <a href="/stats?period=month" th:attr="aria-current=${stats.monthly} ? 'true'">Місяць</a>
+        </div>
+        <h2 th:text="${stats.monthly} ? ${@ua.month(stats.from)} : ${@ua.range(stats.from, stats.to)}"></h2>
+        <div class="pager">
+            <a th:href="@{/stats(period=${p},day=${stats.previousStart()})}" aria-label="Попередній період">←</a>
+            <a th:if="${stats.hasNext()}" th:href="@{/stats(period=${p},day=${stats.to.plusDays(1)})}" aria-label="Наступний період">→</a>
+        </div>
+    </div>
+    <dl class="figures wide">
+        <div><dt>Виконання</dt><dd th:text="${stats.total.planned == 0} ? '—' : ${stats.total.percent() + '%'}">83%</dd>
+            <dd class="sub" th:if="${stats.change() != null}" th:text="${stats.change() == 0 ? 'Так само, як ' : (stats.change() > 0 ? 'На ' + stats.change() + ' в. п. більше, ніж ' : 'На ' + (-stats.change()) + ' в. п. менше, ніж ')} + ${stats.monthly ? 'минулого місяця' : 'попереднього тижня'}"></dd></div>
+        <div><dt>Зроблено</dt><dd th:text="${stats.total.done}">24</dd><dd class="sub" th:text="'із ' + ${stats.total.planned} + ' запланованих дотепер'"></dd></div>
+        <div><dt>Повних днів</dt><dd th:text="${stats.perfectDays}">3</dd><dd class="sub">виконано все за розкладом</dd></div>
+    </dl>
+    <h2>Звички за день</h2>
+    <div class="chart" th:classappend="${stats.monthly} ? 'dense'" th:style="|--n:${stats.bars.size()}|" aria-hidden="true">
+        <div class="axis"><span th:text="${stats.scale}"></span><span>0</span></div>
+        <div class="columns">
+            <div th:each="b : ${stats.bars}" class="column" th:classappend="${b.today} ? 'now'" th:attr="data-tip=${b.label}">
+                <div class="plot"><span class="plan" th:style="|height:${100.0 * b.planned / stats.scale}%|"><span class="done" th:style="|height:${b.planned == 0 ? 0 : 100.0 * b.done / b.planned}%|"></span></span></div>
+                <small th:text="${b.axis}"></small>
+            </div>
+        </div>
+    </div>
+    <p class="scale"><i class="l3"></i><span>Виконано</span><i class="plan-key"></i><span>Заплановано</span></p>
+    <details><summary>Ті самі дані таблицею</summary>
+        <table><thead><tr><th>День</th><th class="num">Виконано</th><th class="num">Заплановано</th></tr></thead>
+            <tbody><tr th:each="b : ${stats.bars}"><td th:text="${@ua.day(b.date)}"></td><td class="num" th:text="${b.future} ? '' : ${b.done}"></td><td class="num" th:text="${b.planned}"></td></tr></tbody></table>
+    </details>
+    <h2>За звичками</h2>
+    <p class="empty" th:if="${stats.habits.isEmpty()}">Ще немає звичок. <a href="/habits/new">Створити першу</a></p>
+    <ul class="lines">
+        <li th:each="l : ${stats.habits}">
+            <span class="icon" aria-hidden="true" th:text="${l.habit.icon}"></span>
+            <div class="line-name"><b th:text="${l.habit.name}"></b><small th:text="${l.habit.archived} ? 'На паузі' : 'Серія ' + ${@ua.days(l.streak)} + ', рекорд ' + ${l.best}"></small></div>
+            <div class="meter" aria-hidden="true"><span th:style="|width:${l.tally.percent()}%|"></span></div>
+            <div class="line-value"><b th:text="${l.tally.planned == 0} ? '—' : ${l.tally.percent() + '%'}"></b><small th:text="${l.tally.done + ' з ' + l.tally.planned}"></small></div>
+        </li>
+    </ul>
+</section>
+</html>
