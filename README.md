@@ -40,6 +40,21 @@ Virtual machine → Run command → RunShellScript:
 
 Дані лежать у `/opt/habitforge/data` на диску сервера. Видалення групи ресурсів видаляє і їх.
 
+## На сервері Ubuntu, де вже працює щось інше
+
+Без Docker, трекер і Caddy беруть близько 200 МБ пам'яті. Порти 80 та 443 мають бути вільні й відкриті,
+а домен — спрямований на сервер. Від root:
+
+    curl -fsSL https://raw.githubusercontent.com/dankokotik/habitforge/main/azure/install-shared.sh -o install-shared.sh
+    bash install-shared.sh habits.example.com
+
+Оновлюється так само щодня о 02:00 UTC; якщо новий випуск не запустився, повертається попередній.
+Дані лежать у `/var/lib/habitforge`, код першого входу — у `/etc/habitforge.env`.
+
+    systemctl start habitforge-update             # оновити зараз
+    journalctl -u habitforge -n 100               # логи сайту
+    journalctl -u caddy -n 100                    # логи HTTPS-сертифіката
+
 ## На іншому сервері (ARM або x86)
 
 Потрібні Docker, домен, спрямований на сервер, і відкриті порти 80 та 443.
