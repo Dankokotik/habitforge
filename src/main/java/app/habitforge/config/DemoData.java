@@ -16,7 +16,7 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Вигадані дані, щоб роздивитися сайт. Працює лише з профілем demo й окремою базою. */
+/** Made-up data for looking around. Active only in the demo profile, with its own database. */
 @Component
 @Profile("demo")
 class DemoData implements ApplicationRunner {

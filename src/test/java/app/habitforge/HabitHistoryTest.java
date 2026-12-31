@@ -17,7 +17,7 @@ class HabitHistoryTest {
     private static final LocalDate MON = LocalDate.of(2026, 12, 7);
     private static final int WORKDAYS = 0b0011111;
 
-    /** @param done зсуви в днях від понеділка MON */
+    /** @param done offsets in days from Monday MON */
     private static HabitHistory habit(Map<LocalDate, Integer> schedule, int... done) {
         TreeSet<LocalDate> days = new TreeSet<>();
         Arrays.stream(done).forEach(d -> days.add(MON.plusDays(d)));

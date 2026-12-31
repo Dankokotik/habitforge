@@ -1,9 +1,9 @@
 #!/bin/bash
-# Одноразове налаштування нового сервера Ubuntu. Викликає azuredeploy.json; до того
-# вже мають існувати /opt/habitforge/.env і розпакований випуск у /opt/habitforge/current.
+# One-time setup of a new Ubuntu server. Called by azuredeploy.json; /opt/habitforge/.env and
+# the release unpacked into /opt/habitforge/current must already exist.
 set -euo pipefail
 
-# 1 ГБ пам'яті вистачає, але запас на диску вбереже від раптової зупинки.
+# 1 GB of memory is enough, but swap guards against a sudden stop.
 if [ ! -f /swapfile ]; then
     fallocate -l 1G /swapfile
     chmod 600 /swapfile

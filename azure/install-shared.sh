@@ -1,22 +1,22 @@
 #!/bin/bash
-# Ставить HabitForge на сервер Ubuntu, де вже працює щось інше: без Docker і з обмеженням
-# пам'яті. Чужих служб не чіпає. Запуск від root: bash install-shared.sh <домен>
-# Повторний запуск безпечний: код першого входу й дані лишаються.
+# Installs HabitForge on an Ubuntu server that already runs something else: no Docker, capped
+# memory, other services left alone. Run as root: bash install-shared.sh <domain>
+# Safe to run again: the setup code and the data are kept.
 set -euo pipefail
-domain=${1:?Вкажіть домен}
+domain=${1:?Pass the domain}
 
 if [ ! -f /etc/habitforge.env ]; then
     if ss -Hltn '( sport = :80 or sport = :443 or sport = :8090 )' | grep -q .; then
-        echo "Порт 80, 443 або 8090 уже зайнятий, нічого не змінено." >&2
+        echo "Port 80, 443 or 8090 is already in use, nothing was changed." >&2
         exit 1
     fi
     if [ -e /etc/caddy ]; then
-        echo "Caddy тут уже налаштований, нічого не змінено." >&2
+        echo "Caddy is already configured here, nothing was changed." >&2
         exit 1
     fi
 fi
 
-# needrestart інакше міг би перезапустити чужі служби.
+# Otherwise needrestart could restart unrelated services.
 export DEBIAN_FRONTEND=noninteractive NEEDRESTART_SUSPEND=1
 apt-get -q -o Acquire::Retries=5 update
 apt-get -q -o Acquire::Retries=5 -o DPkg::Lock::Timeout=600 install -y --no-upgrade --no-install-recommends \
@@ -41,11 +41,11 @@ StateDirectoryMode=0700
 EnvironmentFile=/etc/habitforge.env
 Environment=HABITFORGE_DATA=/var/lib/habitforge PORT=8090 SERVER_ADDRESS=127.0.0.1
 ExecStart=/usr/bin/java -Xmx96m -Xss512k -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -XX:ReservedCodeCacheSize=48m -XX:+ExitOnOutOfMemoryError -jar /opt/habitforge/habitforge.jar
-# Код 143 після звичайної зупинки Java не є помилкою.
+# Java exits with 143 after a normal stop, that is not an error.
 SuccessExitStatus=143
 Restart=always
 RestartSec=10
-# Якщо серверу забракне пам'яті, першим зупиниться трекер, а не сусіди.
+# If the server runs out of memory, the tracker goes first, not its neighbours.
 MemoryMax=320M
 OOMScoreAdjust=700
 CPUWeight=50
@@ -60,7 +60,7 @@ UNIT
 
 cat > /opt/habitforge/update.sh <<'UPDATE'
 #!/bin/bash
-# Ставить останній випуск. Якщо новий не запустився, повертає попередній.
+# Installs the latest release. If the new one does not start, brings the previous one back.
 set -euo pipefail
 cd /opt/habitforge
 release=${HABITFORGE_RELEASE:-https://github.com/dankokotik/habitforge/releases/latest/download/habitforge-server.tar.gz}
@@ -83,7 +83,7 @@ if ! cmp -s next/habitforge.jar habitforge.jar; then
     mv next/habitforge.jar habitforge.jar
     systemctl restart habitforge
     if ! ready; then
-        echo "Новий випуск не запустився." >&2
+        echo "The new release did not start." >&2
         if [ -f previous.jar ]; then
             mv previous.jar habitforge.jar
             systemctl restart habitforge
@@ -142,4 +142,4 @@ systemctl enable habitforge caddy
 systemctl start habitforge-update.service
 systemctl restart caddy
 systemctl enable --now habitforge-update.timer
-echo "Готово: https://$domain"
+echo "Done: https://$domain"

@@ -1,4 +1,4 @@
-# Обидва базові образи мають варіанти для ARM64 і x86.
+# Both base images come in ARM64 and x86 variants.
 FROM maven:3.9-eclipse-temurin-21 AS build
 WORKDIR /src
 COPY pom.xml .

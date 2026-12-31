@@ -6,18 +6,18 @@ import java.util.NavigableMap;
 import java.util.NavigableSet;
 
 /**
- * Звичка разом із розкладом і відмітками. Тут живуть усі правила:
+ * A habit with its schedule and marks. All the rules live here:
  * <ul>
- *   <li>виконаний день продовжує серію, навіть якщо він поза розкладом;</li>
- *   <li>пропущений день за розкладом серію обриває, а день поза розкладом її не чіпає;</li>
- *   <li>сьогоднішній невиконаний день ще не є пропуском.</li>
+ *   <li>a completed day extends the streak, even if it is off schedule;</li>
+ *   <li>a missed scheduled day breaks the streak, a day off schedule does not affect it;</li>
+ *   <li>today, while not done yet, is not a miss.</li>
  * </ul>
  */
 public record HabitHistory(Habit habit, NavigableMap<LocalDate, Integer> schedule, NavigableSet<LocalDate> done) {
 
     public static final int EVERY_DAY = 0b1111111;
 
-    /** Виконано {@code done} із {@code planned} днів за розкладом. */
+    /** {@code done} out of {@code planned} scheduled days completed. */
     public record Tally(int done, int planned) {
         public Tally plus(Tally other) {
             return new Tally(done + other.done, planned + other.planned);
@@ -43,7 +43,7 @@ public record HabitHistory(Habit habit, NavigableMap<LocalDate, Integer> schedul
         return done.contains(day);
     }
 
-    /** Чи існувала звичка того дня: до старту й під час паузи відмічати нічого. */
+    /** Whether the habit existed that day: before its start or during a pause there is nothing to mark. */
     public boolean isActive(LocalDate day) {
         if (day.isBefore(habit.startDate())) {
             return false;
@@ -53,7 +53,7 @@ public record HabitHistory(Habit habit, NavigableMap<LocalDate, Integer> schedul
     }
 
     public int days() {
-        // Для звички на паузі показуємо розклад, який діяв до неї.
+        // A paused habit shows the schedule it had before the pause.
         return schedule.descendingMap().values().stream().filter(d -> d != 0).findFirst().orElse(EVERY_DAY);
     }
 
@@ -87,7 +87,7 @@ public record HabitHistory(Habit habit, NavigableMap<LocalDate, Integer> schedul
         return bestStreak(habit.startDate(), today, today);
     }
 
-    /** Найдовша серія, якої звичка досягала в проміжку; початися вона могла й раніше. */
+    /** The longest streak the habit reached within the period; it may have started earlier. */
     public int bestStreak(LocalDate from, LocalDate to, LocalDate today) {
         int streak = 0;
         int best = 0;

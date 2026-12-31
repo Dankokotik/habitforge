@@ -8,7 +8,7 @@ spring:
     paths: /css/**,/js/**,/img/**
 server:
   port: ${PORT:8080}
-  # Довіряє X-Forwarded-* лише від проксі з приватної мережі (Caddy поруч).
+  # Trusts X-Forwarded-* only from a proxy on the private network (Caddy next to it).
   forward-headers-strategy: native
   error.whitelabel.enabled: false
   servlet.session:

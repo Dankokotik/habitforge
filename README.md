@@ -1,76 +1,107 @@
 # HabitForge
 
-Приватний трекер звичок для кількох людей: щоденні відмітки, серії, календар активності,
-статистика за тиждень і місяць, цілі. Java 21, Spring Boot, SQLite.
+[![Release](https://github.com/Dankokotik/habitforge/actions/workflows/release.yml/badge.svg)](https://github.com/Dankokotik/habitforge/actions/workflows/release.yml)
 
-## Подивитися з вигаданими даними
+A self-hosted habit tracker for you and a few people you invite. Your last month is a night skyline:
+every building is a day, and every lit window is a habit you completed. The interface is in Ukrainian.
+
+![Main page: the skyline, this week's habits and the activity calendar](docs/dashboard.png)
+
+## Features
+
+- **Daily marks** on any set of weekdays, for today or for days you forgot to mark
+- **Streaks** that ignore days off schedule; today does not count as a miss until it is over
+- **Activity calendar** for the past year
+- **Statistics** by week and month, compared with the previous period
+- **Goals**: a streak or a total number of marks, with an optional deadline
+- **Private accounts**: no open sign-up, people join through one-time invitation links
+- **Light on resources**: a single SQLite file, nightly backups, about 200 MB of memory on a small server
+
+| Statistics | Phone |
+| --- | --- |
+| <img src="docs/statistics.png" alt="Monthly statistics with a daily bar chart" width="560"> | <img src="docs/phone.png" alt="Main page on a phone" width="220"> |
+
+## Built with
+
+Java 21, Spring Boot, Spring Security, Thymeleaf, SQLite with Flyway migrations, plain CSS and JavaScript.
+Caddy provides HTTPS.
+
+## Quick start
+
+You need Java 21.
+
+### Try it with sample data
 
     ./mvnw spring-boot:run -Dspring-boot.run.profiles=demo
 
-Відкрийте http://localhost:8080, ім'я `demo`, пароль `demo12345`. Дані лежать окремо, у `data-demo`.
-Не запускайте профіль `demo` на сервері: його пароль відомий усім.
+Open http://localhost:8080 and sign in as `demo` with the password `demo12345`. The sample data is kept
+separately, in `data-demo`. Do not use the `demo` profile on a server: everyone knows its password.
 
-## Запустити для себе
+### Run it for yourself
 
     ./mvnw spring-boot:run
 
-У логах з'явиться адреса `/setup?code=…`. За нею створюється акаунт адміністратора.
-Інших людей запрошує адміністратор: Налаштування → Люди → Запросити людину.
+The log shows an address like `/setup?code=…`. Open it to create the administrator account.
+The administrator invites other people in the settings.
 
-## На сервері в Azure
+## Deployment
 
-Потрібна підписка Azure (підійде Azure for Students). Домен і Docker не потрібні.
+### New Azure server
 
-[Створити сервер в Azure](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2Fdankokotik%2Fhabitforge%2Fmain%2Fazure%2Fazuredeploy.json)
+You need an Azure subscription (Azure for Students works). You do not need a domain or Docker.
 
-1. Створіть нову групу ресурсів `habitforge` і виберіть регіон, дозволений для вашої підписки
-   (портал: Policy → Assignments → Allowed resource deployment regions).
-2. Решту полів лишіть як є. Якщо розмір сервера недоступний, виберіть інший розмір або регіон.
-3. Коли розгортання завершиться, відкрийте Outputs: там адреса сайту (`siteUrl`)
-   і посилання для створення першого акаунта (`setupUrl`). Сайт з'являється ще за кілька хвилин.
+[Create the server in Azure](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2Fdankokotik%2Fhabitforge%2Fmain%2Fazure%2Fazuredeploy.json)
 
-Сервер щодня о 02:00 UTC сам ставить останній випуск із GitHub, а випуск збирається з кожної зміни в `main`,
-якщо тести пройшли. Входу через SSH немає: порт закрито. Команди на сервері виконують у порталі,
-Virtual machine → Run command → RunShellScript:
+1. Create a new resource group named `habitforge` and choose a region your subscription allows
+   (in the portal: Policy → Assignments → Allowed resource deployment regions).
+2. Leave the other fields as they are. If the server size is unavailable, pick another size or region.
+3. When the deployment finishes, open Outputs. It has the site address (`siteUrl`) and the link
+   for creating the first account (`setupUrl`). The site comes up a few minutes later.
 
-    systemctl start habitforge-update                          # оновити зараз
-    docker logs --tail 100 habitforge-app-1                    # логи сайту
-    docker logs --tail 100 habitforge-caddy-1                  # логи HTTPS-сертифіката
-    tail -50 /var/log/cloud-init-output.log                    # як пройшло встановлення
+SSH is closed. To run commands on the server, use Virtual machine → Run command → RunShellScript
+in the portal:
 
-Дані лежать у `/opt/habitforge/data` на диску сервера. Видалення групи ресурсів видаляє і їх.
+    systemctl start habitforge-update                          # update now
+    docker logs --tail 100 habitforge-app-1                    # site logs
+    docker logs --tail 100 habitforge-caddy-1                  # HTTPS certificate logs
+    tail -50 /var/log/cloud-init-output.log                    # installation log
 
-## На сервері Ubuntu, де вже працює щось інше
+The data is in `/opt/habitforge/data` on the server's disk. Deleting the resource group deletes it too.
 
-Без Docker, трекер і Caddy беруть близько 200 МБ пам'яті. Порти 80 та 443 мають бути вільні й відкриті,
-а домен — спрямований на сервер. Від root:
+### Ubuntu server shared with other apps
+
+This option uses no Docker. Ports 80 and 443 must be free and open, and a domain must point to the server.
+Run as root:
 
     curl -fsSL https://raw.githubusercontent.com/dankokotik/habitforge/main/azure/install-shared.sh -o install-shared.sh
     bash install-shared.sh habits.example.com
 
-Оновлюється так само щодня о 02:00 UTC; якщо новий випуск не запустився, повертається попередній.
-Дані лежать у `/var/lib/habitforge`, код першого входу — у `/etc/habitforge.env`.
+The data is in `/var/lib/habitforge`, and the setup code for the first account is in `/etc/habitforge.env`.
 
-    systemctl start habitforge-update             # оновити зараз
-    journalctl -u habitforge -n 100               # логи сайту
-    journalctl -u caddy -n 100                    # логи HTTPS-сертифіката
+    systemctl start habitforge-update             # update now
+    journalctl -u habitforge -n 100               # site logs
+    journalctl -u caddy -n 100                    # HTTPS certificate logs
 
-## На іншому сервері (ARM або x86)
+### Any server with Docker
 
-Потрібні Docker, домен, спрямований на сервер, і відкриті порти 80 та 443.
+You need a domain pointing to the server and open ports 80 and 443.
 
     echo "DOMAIN=habits.example.com" > .env
     docker compose up -d --build
     docker compose logs app | grep setup
 
-HTTPS-сертифікат Caddy отримує сам.
+### Updates
 
-## Дані й копії
+Every push to `main` that passes the tests becomes a release. Servers set up in either of the first two ways
+install the latest release daily at 02:00 UTC. The shared-server install also returns to the previous release
+if the new one does not start. With Docker Compose you update by hand.
 
-Уся база — один файл `habitforge.db` у теці даних (`HABITFORGE_DATA`, типово `./data`).
-Щоночі сайт кладе копію в `backups` і зберігає 14 останніх. Вони лежать на тому ж диску,
-тож час від часу забирайте їх на інший пристрій.
+## Data and backups
 
-## Тести
+The whole database is one file, `habitforge.db`, in the data directory (`HABITFORGE_DATA`, `./data` by default).
+Every night the site saves a copy to `backups` and keeps the last 14. They are on the same disk,
+so copy them to another device from time to time.
+
+## Tests
 
     ./mvnw test

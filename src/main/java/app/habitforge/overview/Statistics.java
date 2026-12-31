@@ -9,11 +9,11 @@ import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Підсумки за один тиждень або місяць. */
+/** Totals for one week or month. */
 public record Statistics(boolean monthly, LocalDate from, LocalDate to, LocalDate today, Tally total, Tally previous,
                          int perfectDays, List<Bar> bars, int scale, List<HabitLine> habits) {
 
-    /** @param planned скільки звичок було на цей день, @param done скільки з них виконано */
+    /** @param planned how many habits were due that day, @param done how many of them were completed */
     public record Bar(LocalDate date, String axis, int done, int planned, boolean future, boolean today,
                       String label) {
     }
@@ -29,7 +29,7 @@ public record Statistics(boolean monthly, LocalDate from, LocalDate to, LocalDat
         return to.isBefore(today);
     }
 
-    /** Різниця з попереднім періодом у відсоткових пунктах або null, якщо порівнювати нема з чим. */
+    /** Difference from the previous period in percentage points, or null if there is nothing to compare with. */
     public Integer change() {
         return previous.planned() == 0 || total.planned() == 0 ? null : total.percent() - previous.percent();
     }

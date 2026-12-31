@@ -9,7 +9,7 @@ import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Усе, що показує головна сторінка, пораховане за один прохід історією звичок. */
+/** Everything the main page shows, computed in one pass over the habit history. */
 public record Dashboard(LocalDate today, LocalDate weekStart, List<Day> week, List<Row> rows,
                         List<Tower> skyline, List<HeatCell> heat, List<MonthLabel> months,
                         int todayDone, int todayPlanned, Tally last30, int total, List<Habit> archived) {
@@ -20,14 +20,14 @@ public record Dashboard(LocalDate today, LocalDate weekStart, List<Day> week, Li
     public record Day(LocalDate date, String weekday, int number, boolean today) {
     }
 
-    /** @param state planned, extra (поза розкладом), future або off (звички ще чи вже немає) */
+    /** @param state planned, extra (off schedule), future or off (the habit does not exist yet or any more) */
     public record Cell(LocalDate date, String state, boolean done, boolean missed, boolean today, String label) {
     }
 
     public record Row(Habit habit, List<Cell> cells, int streak, Tally week) {
     }
 
-    /** Один день = один будинок, одна запланована звичка = одне вікно. */
+    /** One day = one building, one planned habit = one window. */
     public record Tower(LocalDate date, List<Boolean> windows, int lift, int roof, boolean today, String label) {
         public int columns() {
             return windows.size() > 8 ? 3 : windows.size() > 1 ? 2 : 1;
@@ -72,7 +72,7 @@ public record Dashboard(LocalDate today, LocalDate weekStart, List<Day> week, Li
         List<MonthLabel> months = new ArrayList<>();
         for (LocalDate d = heatStart; !d.isAfter(today); d = d.plusDays(1)) {
             heat.add(heatCell(habits, d, today));
-            // Підпис стоїть над тижнем, у якому місяць починається.
+            // The label sits above the week in which the month starts.
             if (d.getDayOfMonth() == 1) {
                 int column = (int) ((d.toEpochDay() - heatStart.toEpochDay()) / 7) + 1;
                 if (column < HEAT_WEEKS) {
@@ -102,7 +102,7 @@ public record Dashboard(LocalDate today, LocalDate weekStart, List<Day> week, Li
     private static Tower tower(List<HabitHistory> habits, LocalDate day, LocalDate today) {
         List<Boolean> windows = habits.stream().filter(h -> h.isPlanned(day) || h.isDone(day))
                 .map(h -> h.isDone(day)).toList();
-        // Висота фундаменту й форма даху декоративні, але сталі для кожної дати.
+        // Base height and roof shape are decorative but stay the same for each date.
         int mix = (int) Math.floorMod(day.toEpochDay() * 2654435761L >> 7, 1000L);
         return new Tower(day, windows, 14 + mix % 46, mix % 5, day.equals(today), summary(day, windows));
     }

@@ -20,7 +20,7 @@ class HabitController {
     static final List<String> ICONS = List.of("📖", "💧", "💪", "🏃", "🧘", "😴", "🥗", "🍎", "💊", "🚭",
             "✍️", "🧠", "💻", "🎯", "🎸", "🎨", "🗣️", "💰", "🧹", "🌱", "🐕", "📵", "🙏", "🍵");
 
-    /** Дані форми. {@code days} — номери днів тижня, 1 = понеділок. */
+    /** Form data. {@code days} holds weekday numbers, 1 = Monday. */
     record Form(String name, String icon, List<Integer> days, LocalDate startDate) {
         int mask() {
             return days == null ? 0 : days.stream().filter(d -> d >= 1 && d <= 7)
@@ -99,7 +99,7 @@ class HabitController {
         return "redirect:/";
     }
 
-    /** Відмітка дня. Повертає оновлену панель, щоб серії, вікна й календар змінилися одразу. */
+    /** Marks a day. Returns the refreshed panel so streaks, windows and calendar change at once. */
     @PostMapping("/habits/{id}/checks")
     String check(AppUser user, @PathVariable long id, @RequestParam LocalDate day, @RequestParam boolean done,
                  @RequestParam(required = false) LocalDate week, Model model) {

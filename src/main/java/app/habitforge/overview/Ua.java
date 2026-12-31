@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Locale;
 import org.springframework.stereotype.Component;
 
-/** Українські дати й відмінки для шаблонів: {@code @ua.days(5)} → «5 днів». */
+/** Ukrainian dates and plural forms for templates: {@code @ua.days(5)} → "5 днів". */
 @Component("ua")
 public class Ua {
 
@@ -43,7 +43,7 @@ public class Ua {
         return SHORT.get(number - 1);
     }
 
-    /** «29 грудня – 4 січня» або «5–11 січня». */
+    /** "29 грудня – 4 січня" or "5–11 січня". */
     public static String range(LocalDate from, LocalDate to) {
         return from.getMonth() == to.getMonth()
                 ? from.getDayOfMonth() + "–" + day(to)

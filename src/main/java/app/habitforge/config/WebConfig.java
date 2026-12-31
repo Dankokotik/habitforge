@@ -14,7 +14,7 @@ import org.springframework.web.method.support.HandlerMethodArgumentResolver;
 import org.springframework.web.method.support.ModelAndViewContainer;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
-/** Дає контролерам параметр {@link AppUser} зі свіжими даними поточного користувача. */
+/** Gives controllers an {@link AppUser} parameter with the current user's fresh data. */
 @Configuration
 class WebConfig implements WebMvcConfigurer, HandlerMethodArgumentResolver {
 
@@ -41,7 +41,7 @@ class WebConfig implements WebMvcConfigurer, HandlerMethodArgumentResolver {
         if (auth == null || !(auth.getPrincipal() instanceof AppUser session)) {
             throw new StaleSessionException();
         }
-        // Після видалення акаунта чи зміни пароля старі сесії мають перестати діяти.
+        // Once an account is deleted or its password changes, old sessions must stop working.
         return users.findById(session.id())
                 .filter(fresh -> fresh.passwordHash().equals(session.passwordHash()))
                 .orElseThrow(StaleSessionException::new);

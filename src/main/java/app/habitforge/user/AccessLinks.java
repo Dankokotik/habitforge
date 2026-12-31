@@ -12,14 +12,14 @@ import java.util.Optional;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
-/** Одноразові посилання на 7 днів. У базі лежить лише хеш токена. */
+/** One-time links valid for 7 days. The database stores only the token's hash. */
 @Repository
 public class AccessLinks {
 
     static final Duration VALID = Duration.ofDays(7);
     private static final SecureRandom RANDOM = new SecureRandom();
 
-    /** @param userId кому скидаємо пароль, або {@code null}, якщо це запрошення */
+    /** @param userId whose password is being reset, or {@code null} for an invitation */
     public record Link(Long userId) {
     }
 
@@ -54,7 +54,7 @@ public class AccessLinks {
                 }).optional();
     }
 
-    /** @return true, якщо посилання ще ніхто не використав */
+    /** @return true if nobody has used the link yet */
     public boolean use(String token) {
         return jdbc.sql("DELETE FROM access_link WHERE token_hash = ?").param(hash(token)).update() == 1;
     }
