@@ -1,6 +1,6 @@
 #!/bin/bash
-# Встановлює на сервер останній випуск із GitHub і свіжі образи Java та Caddy.
-# Запускається під час створення сервера, а потім щодня після нічної копії бази.
+# Installs the latest GitHub release and fresh Java and Caddy images.
+# Runs when the server is created, then daily after the nightly database backup.
 set -euo pipefail
 cd /opt/habitforge
 release=${HABITFORGE_RELEASE:-https://github.com/dankokotik/habitforge/releases/latest/download/habitforge-server.tar.gz}

@@ -13,7 +13,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
-/** Щоночі робить цілісну копію бази в {@code <data>/backups} і прибирає найстаріші. */
+/** Makes a consistent copy of the database in {@code <data>/backups} every night and removes the oldest ones. */
 @Component
 public class BackupJob {
 
@@ -46,6 +46,6 @@ public class BackupJob {
         for (Path old : copies.stream().skip(properties.backupsToKeep()).toList()) {
             Files.delete(old);
         }
-        log.info("Резервну копію збережено: {}", target);
+        log.info("Backup saved: {}", target);
     }
 }

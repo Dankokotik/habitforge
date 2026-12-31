@@ -16,7 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class Accounts {
 
-    /** Помилка, текст якої показуємо людині у формі. */
+    /** An error whose text is shown to the person in the form. */
     public static class Rejected extends RuntimeException {
         Rejected(String message) {
             super(message);
@@ -29,7 +29,7 @@ public class Accounts {
     private final UserRepository users;
     private final AccessLinks links;
     private final PasswordEncoder passwords;
-    /** Без коду з логів першим адміном міг би стати будь-хто, хто знайшов адресу сервера. */
+    /** Without the code from the logs, anyone who found the server's address could become the first admin. */
     private final String setupCode;
 
     Accounts(UserRepository users, AccessLinks links, PasswordEncoder passwords, HabitForgeProperties properties) {
@@ -43,7 +43,7 @@ public class Accounts {
     @EventListener(ApplicationReadyEvent.class)
     void announceSetup() {
         if (users.isEmpty()) {
-            log.info("Перший запуск. Створіть свій акаунт на сторінці /setup?code={}", setupCode);
+            log.info("First run. Create your account at /setup?code={}", setupCode);
         }
     }
 

@@ -17,7 +17,7 @@ public record AppUser(long id, String username, String passwordHash, boolean adm
         return name.strip().toLowerCase(Locale.ROOT);
     }
 
-    /** «Сьогодні» рахується за годинником людини, а не сервера. */
+    /** "Today" follows the person's clock, not the server's. */
     public LocalDate today(Clock clock) {
         return LocalDate.now(clock.withZone(timeZone));
     }

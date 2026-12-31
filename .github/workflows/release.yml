@@ -1,4 +1,4 @@
-name: Випуск
+name: Release
 on:
   push:
     branches: [main]
@@ -13,8 +13,8 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21, cache: maven }
       - run: sh ./mvnw -B -q verify
-      - name: Зібрати архів для сервера
+      - name: Pack the server archive
         run: tar -czf habitforge-server.tar.gz -C target habitforge.jar -C .. Caddyfile -C azure compose.yml install.sh update.sh
-      - run: gh release create "build-${{ github.run_number }}" habitforge-server.tar.gz --target "$GITHUB_SHA" --title "Збірка ${{ github.run_number }}" --notes "Автоматична збірка з main."
+      - run: gh release create "build-${{ github.run_number }}" habitforge-server.tar.gz --target "$GITHUB_SHA" --title "Build ${{ github.run_number }}" --notes "Automatic build from main."
         env:
           GH_TOKEN: ${{ github.token }}

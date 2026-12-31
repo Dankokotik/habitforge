@@ -6,7 +6,7 @@
       "type": "string",
       "defaultValue": "[resourceGroup().location]",
       "metadata": {
-        "description": "Регіон. Має бути серед дозволених для вашої підписки."
+        "description": "Region. It must be one your subscription allows."
       }
     },
     "siteName": {
@@ -15,14 +15,14 @@
       "minLength": 3,
       "maxLength": 60,
       "metadata": {
-        "description": "Початок адреси сайту: малі латинські літери, цифри й дефіс."
+        "description": "Start of the site address: lowercase letters, digits and hyphens."
       }
     },
     "domain": {
       "type": "string",
       "defaultValue": "",
       "metadata": {
-        "description": "Власний домен, якщо є. Порожньо: безкоштовна адреса Azure."
+        "description": "Your own domain, if you have one. Empty: a free Azure address."
       }
     },
     "vmSize": {
@@ -34,21 +34,21 @@
         "Standard_B1s"
       ],
       "metadata": {
-        "description": "Розміри з безкоштовними 750 годинами на місяць. Якщо один недоступний у регіоні, візьміть інший."
+        "description": "Sizes with 750 free hours a month. If one is unavailable in the region, pick another."
       }
     },
     "adminPassword": {
       "type": "securestring",
       "defaultValue": "[format('Hf1!{0}', newGuid())]",
       "metadata": {
-        "description": "Не змінюйте: Azure вимагає пароль, але вхід на сервер ззовні закрито."
+        "description": "Leave as is: Azure requires a password, but the server accepts no outside logins."
       }
     },
     "setupCode": {
       "type": "string",
       "defaultValue": "[replace(newGuid(), '-', '')]",
       "metadata": {
-        "description": "Не змінюйте: одноразовий код для створення першого акаунта."
+        "description": "Leave as is: one-time code for creating the first account."
       }
     }
   },

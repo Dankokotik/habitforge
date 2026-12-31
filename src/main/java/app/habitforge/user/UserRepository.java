@@ -34,7 +34,7 @@ public class UserRepository {
                 .query(UserRepository::map).optional();
     }
 
-    /** @return id нового користувача або порожньо, якщо ім'я зайняте */
+    /** @return the new user's id, or empty if the name is taken */
     public Optional<Long> create(String username, String passwordHash, boolean admin, ZoneId zone) {
         return jdbc.sql("""
                 INSERT INTO app_user (username, password_hash, admin, time_zone) VALUES (?, ?, ?, ?)
@@ -55,7 +55,7 @@ public class UserRepository {
         jdbc.sql("DELETE FROM app_user WHERE id = ?").param(id).update();
     }
 
-    /** Ключ «запам'ятати мене» живе в базі, щоб перезапуск сервера не розлогінював людей. */
+    /** The "remember me" key lives in the database so that a server restart does not sign people out. */
     public String rememberMeKey() {
         jdbc.sql("INSERT INTO app_setting (name, value) VALUES ('remember-me', ?) ON CONFLICT DO NOTHING")
                 .param(AccessLinks.randomToken()).update();

@@ -1,4 +1,4 @@
-# Те, що працює на сервері в Azure. Файли кладе туди update.sh.
+# What runs on the Azure server. update.sh puts the files there.
 name: habitforge
 x-logs: &logs
   logging:
@@ -23,7 +23,7 @@ services:
     restart: unless-stopped
     ports: ["80:80", "443:443"]
     environment:
-      DOMAIN: ${DOMAIN:?Вкажіть домен у файлі .env}
+      DOMAIN: ${DOMAIN:?Set the domain in .env}
     volumes:
       - ./current/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy:/data

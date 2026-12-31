@@ -7,7 +7,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import org.springframework.stereotype.Component;
 
-/** Гальмує підбір паролів: після кількох невдач адреса чекає, поки мине вікно. */
+/** Slows down password guessing: after several failures an address waits until the window passes. */
 @Component
 class LoginThrottle {
 

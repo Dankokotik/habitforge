@@ -9,7 +9,7 @@ import org.springframework.context.annotation.Configuration;
 import org.sqlite.SQLiteConfig;
 import org.sqlite.SQLiteDataSource;
 
-/** Уся база лежить в одному файлі, тому її легко копіювати й переносити. */
+/** The whole database is one file, so it is easy to copy and move. */
 @Configuration
 class DatabaseConfig {
 
@@ -25,7 +25,7 @@ class DatabaseConfig {
         SQLiteDataSource source = new SQLiteDataSource(sqlite);
         source.setUrl("jdbc:sqlite:" + properties.dataDir().resolve("habitforge.db"));
 
-        // SQLite дозволяє лише одного записувача, а для кількох людей одного з'єднання досить.
+        // SQLite allows a single writer, and one connection is enough for a few people.
         HikariConfig pool = new HikariConfig();
         pool.setDataSource(source);
         pool.setMaximumPoolSize(1);

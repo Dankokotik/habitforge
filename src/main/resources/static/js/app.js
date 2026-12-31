@@ -2,7 +2,7 @@
   'use strict';
   const $ = (selector, root = document) => root.querySelector(selector);
 
-  // --- Відмітки ---------------------------------------------------------
+  // --- Marks ---------------------------------------------------------
   let queue = Promise.resolve();
   let pending = 0;
 
@@ -13,7 +13,7 @@
     const done = tick.getAttribute('aria-pressed') !== 'true';
     tick.setAttribute('aria-pressed', done);
     pending++;
-    // Запити йдуть по черзі, тож швидкі кліки не переганяють один одного.
+    // Requests go one at a time, so quick clicks do not overtake each other.
     queue = queue.then(() => save(habit, day, done)).then(html => {
       if (--pending === 0) render(html, habit, day);
     }, () => {
@@ -31,7 +31,7 @@
       headers: { 'X-CSRF-TOKEN': $('meta[name=csrf]').content },
       body: new URLSearchParams({ day, done, week: $('#board').dataset.week }),
     });
-    // Сесія закінчилась: перезавантаження поверне вхід або свіжий токен.
+    // The session has ended: a reload brings back the sign-in page or a fresh token.
     if (response.redirected || response.status === 403) {
       location.reload();
       return new Promise(() => {});
@@ -56,7 +56,7 @@
     hideTip();
   }
 
-  // --- Підказки на графіках ---------------------------------------------
+  // --- Chart tooltips ---------------------------------------------
   const tip = $('#tip');
   const hideTip = () => { if (tip) tip.hidden = true; };
   if (tip) {
@@ -80,7 +80,7 @@
     toast.timer = setTimeout(() => { box.textContent = ''; }, 6000);
   }
 
-  // --- Дрібниці ----------------------------------------------------------
+  // --- Small things ----------------------------------------------------------
   const heat = $('.heat-scroll');
   if (heat) heat.scrollLeft = heat.scrollWidth;
 

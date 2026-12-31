@@ -19,7 +19,7 @@ public class HabitRepository {
         this.jdbc = jdbc;
     }
 
-    /** Усі звички людини, разом з архівними, з повною історією. */
+    /** All of a person's habits, archived ones included, with full history. */
     @Transactional(readOnly = true)
     public List<HabitHistory> findAll(long userId) {
         Map<Long, TreeMap<LocalDate, Integer>> schedules = new HashMap<>();
@@ -60,7 +60,7 @@ public class HabitRepository {
     @Transactional
     public void update(HabitHistory old, String name, String icon, LocalDate start, int days, LocalDate today) {
         long id = old.habit().id();
-        // Старт не може бути пізнішим за першу відмітку, інакше вона зникла б з обліку.
+        // The start cannot be later than the first mark, or that mark would drop out of the records.
         LocalDate from = old.done().isEmpty() || start.isBefore(old.done().first()) ? start : old.done().first();
         jdbc.sql("UPDATE habit SET name = ?, icon = ?, start_date = ? WHERE id = ?")
                 .params(name, icon, from.toString(), id).update();

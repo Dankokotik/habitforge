@@ -1,5 +1,5 @@
 package app.habitforge.habit;
 
-/** Запису немає або він належить іншій людині. Назовні ці випадки не розрізняємо. */
+/** The record does not exist or belongs to someone else. Outwardly the two look the same. */
 public class NotFoundException extends RuntimeException {
 }

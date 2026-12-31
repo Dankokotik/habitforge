@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
-/** Сторінки без входу: логін, перший запуск, запрошення та новий пароль. */
+/** Pages that need no login: sign-in, first run, invitations and new passwords. */
 @Controller
 class AccessController {
 
