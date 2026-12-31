@@ -17,7 +17,30 @@
 У логах з'явиться адреса `/setup?code=…`. За нею створюється акаунт адміністратора.
 Інших людей запрошує адміністратор: Налаштування → Люди → Запросити людину.
 
-## На сервері (Oracle Cloud, ARM або x86)
+## На сервері в Azure
+
+Потрібна підписка Azure (підійде Azure for Students). Домен і Docker не потрібні.
+
+[Створити сервер в Azure](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2Fdankokotik%2Fhabitforge%2Fmain%2Fazure%2Fazuredeploy.json)
+
+1. Створіть нову групу ресурсів `habitforge` і виберіть регіон, дозволений для вашої підписки
+   (портал: Policy → Assignments → Allowed resource deployment regions).
+2. Решту полів лишіть як є. Якщо розмір сервера недоступний, виберіть інший розмір або регіон.
+3. Коли розгортання завершиться, відкрийте Outputs: там адреса сайту (`siteUrl`)
+   і посилання для створення першого акаунта (`setupUrl`). Сайт з'являється ще за кілька хвилин.
+
+Сервер щодня о 02:00 UTC сам ставить останній випуск із GitHub, а випуск збирається з кожної зміни в `main`,
+якщо тести пройшли. Входу через SSH немає: порт закрито. Команди на сервері виконують у порталі,
+Virtual machine → Run command → RunShellScript:
+
+    systemctl start habitforge-update                          # оновити зараз
+    docker logs --tail 100 habitforge-app-1                    # логи сайту
+    docker logs --tail 100 habitforge-caddy-1                  # логи HTTPS-сертифіката
+    tail -50 /var/log/cloud-init-output.log                    # як пройшло встановлення
+
+Дані лежать у `/opt/habitforge/data` на диску сервера. Видалення групи ресурсів видаляє і їх.
+
+## На іншому сервері (ARM або x86)
 
 Потрібні Docker, домен, спрямований на сервер, і відкриті порти 80 та 443.
 

@@ -1,0 +1,224 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "location": {
+      "type": "string",
+      "defaultValue": "[resourceGroup().location]",
+      "metadata": {
+        "description": "Регіон. Має бути серед дозволених для вашої підписки."
+      }
+    },
+    "siteName": {
+      "type": "string",
+      "defaultValue": "[format('habits-{0}', take(uniqueString(resourceGroup().id), 6))]",
+      "minLength": 3,
+      "maxLength": 60,
+      "metadata": {
+        "description": "Початок адреси сайту: малі латинські літери, цифри й дефіс."
+      }
+    },
+    "domain": {
+      "type": "string",
+      "defaultValue": "",
+      "metadata": {
+        "description": "Власний домен, якщо є. Порожньо: безкоштовна адреса Azure."
+      }
+    },
+    "vmSize": {
+      "type": "string",
+      "defaultValue": "Standard_B2ats_v2",
+      "allowedValues": [
+        "Standard_B2ats_v2",
+        "Standard_B2pts_v2",
+        "Standard_B1s"
+      ],
+      "metadata": {
+        "description": "Розміри з безкоштовними 750 годинами на місяць. Якщо один недоступний у регіоні, візьміть інший."
+      }
+    },
+    "adminPassword": {
+      "type": "securestring",
+      "defaultValue": "[format('Hf1!{0}', newGuid())]",
+      "metadata": {
+        "description": "Не змінюйте: Azure вимагає пароль, але вхід на сервер ззовні закрито."
+      }
+    },
+    "setupCode": {
+      "type": "string",
+      "defaultValue": "[replace(newGuid(), '-', '')]",
+      "metadata": {
+        "description": "Не змінюйте: одноразовий код для створення першого акаунта."
+      }
+    }
+  },
+  "variables": {
+    "azureHost": "[toLower(format('{0}.{1}.cloudapp.azure.com', parameters('siteName'), parameters('location')))]",
+    "host": "[if(empty(parameters('domain')), variables('azureHost'), parameters('domain'))]",
+    "imageSku": "[if(equals(parameters('vmSize'), 'Standard_B2pts_v2'), 'server-arm64', 'server')]",
+    "startScript": "[format('#!/bin/bash\nset -euo pipefail\nmkdir -p /opt/habitforge/current\ncd /opt/habitforge\nprintf ''DOMAIN=%s\\nHABITFORGE_SETUP_CODE=%s\\n'' ''{0}'' ''{1}'' > .env\nchmod 600 .env\ncurl -fsSL --retry 10 --retry-all-errors https://github.com/dankokotik/habitforge/releases/latest/download/habitforge-server.tar.gz | tar -xz --no-same-owner -C current\nbash current/install.sh\n', variables('host'), parameters('setupCode'))]"
+  },
+  "resources": [
+    {
+      "type": "Microsoft.Network/networkSecurityGroups",
+      "apiVersion": "2024-05-01",
+      "name": "habitforge-nsg",
+      "location": "[parameters('location')]",
+      "properties": {
+        "securityRules": [
+          {
+            "name": "http",
+            "properties": {
+              "priority": 100,
+              "direction": "Inbound",
+              "access": "Allow",
+              "protocol": "Tcp",
+              "sourceAddressPrefix": "*",
+              "sourcePortRange": "*",
+              "destinationAddressPrefix": "*",
+              "destinationPortRange": "80"
+            }
+          },
+          {
+            "name": "https",
+            "properties": {
+              "priority": 110,
+              "direction": "Inbound",
+              "access": "Allow",
+              "protocol": "Tcp",
+              "sourceAddressPrefix": "*",
+              "sourcePortRange": "*",
+              "destinationAddressPrefix": "*",
+              "destinationPortRange": "443"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "Microsoft.Network/virtualNetworks",
+      "apiVersion": "2024-05-01",
+      "name": "habitforge-vnet",
+      "location": "[parameters('location')]",
+      "dependsOn": [
+        "[resourceId('Microsoft.Network/networkSecurityGroups', 'habitforge-nsg')]"
+      ],
+      "properties": {
+        "addressSpace": {
+          "addressPrefixes": [
+            "10.0.0.0/24"
+          ]
+        },
+        "subnets": [
+          {
+            "name": "default",
+            "properties": {
+              "addressPrefix": "10.0.0.0/24",
+              "networkSecurityGroup": {
+                "id": "[resourceId('Microsoft.Network/networkSecurityGroups', 'habitforge-nsg')]"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "Microsoft.Network/publicIPAddresses",
+      "apiVersion": "2024-05-01",
+      "name": "habitforge-ip",
+      "location": "[parameters('location')]",
+      "sku": {
+        "name": "Standard"
+      },
+      "properties": {
+        "publicIPAllocationMethod": "Static",
+        "dnsSettings": {
+          "domainNameLabel": "[toLower(parameters('siteName'))]"
+        }
+      }
+    },
+    {
+      "type": "Microsoft.Network/networkInterfaces",
+      "apiVersion": "2024-05-01",
+      "name": "habitforge-nic",
+      "location": "[parameters('location')]",
+      "dependsOn": [
+        "[resourceId('Microsoft.Network/virtualNetworks', 'habitforge-vnet')]",
+        "[resourceId('Microsoft.Network/publicIPAddresses', 'habitforge-ip')]"
+      ],
+      "properties": {
+        "ipConfigurations": [
+          {
+            "name": "main",
+            "properties": {
+              "privateIPAllocationMethod": "Dynamic",
+              "subnet": {
+                "id": "[resourceId('Microsoft.Network/virtualNetworks/subnets', 'habitforge-vnet', 'default')]"
+              },
+              "publicIPAddress": {
+                "id": "[resourceId('Microsoft.Network/publicIPAddresses', 'habitforge-ip')]"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "Microsoft.Compute/virtualMachines",
+      "apiVersion": "2024-07-01",
+      "name": "habitforge",
+      "location": "[parameters('location')]",
+      "dependsOn": [
+        "[resourceId('Microsoft.Network/networkInterfaces', 'habitforge-nic')]"
+      ],
+      "properties": {
+        "hardwareProfile": {
+          "vmSize": "[parameters('vmSize')]"
+        },
+        "osProfile": {
+          "computerName": "habitforge",
+          "adminUsername": "habitforge",
+          "adminPassword": "[parameters('adminPassword')]",
+          "customData": "[base64(variables('startScript'))]"
+        },
+        "storageProfile": {
+          "imageReference": {
+            "publisher": "Canonical",
+            "offer": "ubuntu-24_04-lts",
+            "sku": "[variables('imageSku')]",
+            "version": "latest"
+          },
+          "osDisk": {
+            "createOption": "FromImage",
+            "diskSizeGB": 32,
+            "managedDisk": {
+              "storageAccountType": "StandardSSD_LRS"
+            }
+          }
+        },
+        "networkProfile": {
+          "networkInterfaces": [
+            {
+              "id": "[resourceId('Microsoft.Network/networkInterfaces', 'habitforge-nic')]"
+            }
+          ]
+        },
+        "diagnosticsProfile": {
+          "bootDiagnostics": {
+            "enabled": true
+          }
+        }
+      }
+    }
+  ],
+  "outputs": {
+    "siteUrl": {
+      "type": "string",
+      "value": "[format('https://{0}', variables('host'))]"
+    },
+    "setupUrl": {
+      "type": "string",
+      "value": "[format('https://{0}/setup?code={1}', variables('host'), parameters('setupCode'))]"
+    }
+  }
+}

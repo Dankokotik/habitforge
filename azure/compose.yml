@@ -1,0 +1,31 @@
+# Те, що працює на сервері в Azure. Файли кладе туди update.sh.
+name: habitforge
+x-logs: &logs
+  logging:
+    driver: json-file
+    options: { max-size: 10m, max-file: "3" }
+services:
+  app:
+    <<: *logs
+    image: eclipse-temurin:21-jre
+    restart: unless-stopped
+    user: "10001"
+    command: ["java", "-Xmx320m", "-XX:+UseSerialGC", "-jar", "/app.jar"]
+    environment:
+      HABITFORGE_DATA: /data
+      HABITFORGE_SETUP_CODE: ${HABITFORGE_SETUP_CODE:-}
+    volumes:
+      - ./current/habitforge.jar:/app.jar:ro
+      - ./data:/data
+  caddy:
+    <<: *logs
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment:
+      DOMAIN: ${DOMAIN:?Вкажіть домен у файлі .env}
+    volumes:
+      - ./current/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy:/data
+volumes:
+  caddy:
