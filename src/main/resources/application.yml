@@ -19,6 +19,7 @@ server:
 habitforge:
   data-dir: ${HABITFORGE_DATA:./data}
   backups-to-keep: 14
+  setup-code: ${HABITFORGE_SETUP_CODE:}
 ---
 spring.config.activate.on-profile: demo
 habitforge.data-dir: ./data-demo

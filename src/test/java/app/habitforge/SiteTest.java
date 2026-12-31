@@ -44,6 +44,7 @@ class SiteTest {
     @DynamicPropertySource
     static void properties(DynamicPropertyRegistry registry) {
         registry.add("habitforge.data-dir", data::toString);
+        registry.add("habitforge.setup-code", () -> "from-the-server");
     }
 
     @Autowired MockMvc mvc;
@@ -77,7 +78,7 @@ class SiteTest {
         mvc.perform(post("/setup").with(csrf()).param("code", "wrong").param("username", "dan")
                 .param("password", "long-enough")).andExpect(content().string(containsString("Код не підходить")));
         assertThat(users.isEmpty()).isTrue();
-        mvc.perform(post("/setup").with(csrf()).param("code", accounts.setupCode()).param("username", "Данило")
+        mvc.perform(post("/setup").with(csrf()).param("code", "from-the-server").param("username", "Данило")
                 .param("password", "long-enough")).andExpect(redirectedUrl("/login?ready"));
         assertThat(users.findByUsername("данило")).get().extracting(AppUser::admin).isEqualTo(true);
         mvc.perform(get("/setup")).andExpect(redirectedUrl("/login"));

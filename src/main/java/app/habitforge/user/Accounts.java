@@ -1,5 +1,6 @@
 package app.habitforge.user;
 
+import app.habitforge.config.HabitForgeProperties;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.time.DateTimeException;
@@ -29,12 +30,14 @@ public class Accounts {
     private final AccessLinks links;
     private final PasswordEncoder passwords;
     /** Без коду з логів першим адміном міг би стати будь-хто, хто знайшов адресу сервера. */
-    private final String setupCode = AccessLinks.randomToken().substring(0, 12);
+    private final String setupCode;
 
-    Accounts(UserRepository users, AccessLinks links, PasswordEncoder passwords) {
+    Accounts(UserRepository users, AccessLinks links, PasswordEncoder passwords, HabitForgeProperties properties) {
         this.users = users;
         this.links = links;
         this.passwords = passwords;
+        String chosen = properties.setupCode();
+        this.setupCode = chosen == null || chosen.isBlank() ? AccessLinks.randomToken().substring(0, 12) : chosen.strip();
     }
 
     @EventListener(ApplicationReadyEvent.class)
@@ -46,10 +49,6 @@ public class Accounts {
 
     boolean needsSetup() {
         return users.isEmpty();
-    }
-
-    public String setupCode() {
-        return setupCode;
     }
 
     @Transactional
